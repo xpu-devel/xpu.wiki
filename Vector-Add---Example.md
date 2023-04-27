@@ -20,7 +20,7 @@ There's already a lot going on here, so let's break it down. First we include th
 
 The actual kernel is declared as a callable object that inherits from `xpu::kernel`. The kernel is implemented as a regular C++ function. The first argument of each kernel is the `kernel_context`. This object contains information about the current thread and block. Additionally it provides access to constant and shared memory.
 
-Lastly the `XPU_D`-macro replaces `__device__` is used to declare device functions and kernels. It replaces the `__device__` keyword in CUDA.
+Lastly the `XPU_D`-macro is used to declare device-side functions and kernels. It replaces the `__device__` keyword in CUDA and HIP.
 
 ## Implementing kernels
 
@@ -67,7 +67,9 @@ int main()
         a[i] = b[i] = i;
 
     // Run the kernel.
-    xpu::run_kernel<VectorAdd>(xpu::n_threads(NElems), a, b, c, NElems);
+    xpu::queue q;
+    q.launch<VectorAdd>(xpu::n_threads(NElems), a, b, c, NElems);
+    q.wait();
 
     // Check the result.
     for (size_t i = 0; i < NElems; ++i)
@@ -75,11 +77,11 @@ int main()
 }
 ```
 
-First we include `VectoAdd.h` for the kernel declaration and `xpu/host.h` for the host side api. Then we call `xpu::initialize` to initialize xpu. This must be done before any other xpu function is called.
+First we include `VectorAdd.h` for the kernel declaration and `xpu/host.h` for the host side api. Then we call `xpu::initialize` to initialize xpu. This must be done before any other xpu function is called.
 
 Next we create buffers to allocate device memory and fill it with data. In this case we use a shared buffer (also called managed memory in CUDA) that can be accessed by the host and device. The GPU driver will automatically copy data to and from the device as needed. For an example of how to copy your data by hand, see the [manual data transfer](#manual-data-transfer) section.
 
-To run the kernel, we call `xpu::run_kernel`. The first argument is the kernel to run. The second argument is the number of threads to run. This can be specified by calling `xpu::n_threads`, which takes the number of threads as an argument. Alternatively, the number of blocks can be specified by calling `xpu::n_blocks` instead. Then we pass the kernel arguments. In this case we pass the buffers we created earlier. The last argument is the number of elements in the buffers. This is needed because the buffers don't know their size.
+To run the kernel, we must first create a `queue`. Then call `queue::launch` to start executing the kernel, which passed as a template argument. Then we pass the number of threads to run. This can be specified by calling `xpu::n_threads`, which takes the number of threads as an argument. Alternatively, the number of blocks can be specified by calling `xpu::n_blocks` instead. Lastly the kernel arguments are passed to the function. In this case we pass the buffers we created earlier. The last argument is the number of elements in the buffers. This is needed because the buffers don't know their size.
 
 Finally we check the result. In this case we just check that the result is correct for the first 1000 elements.
 
