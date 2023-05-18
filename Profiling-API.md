@@ -1,7 +1,4 @@
-This page gives an overview of how to use 
-
-
-_Note_: A full example that contains everything discussed in this page can be found 'INSERT LINK HERE'.
+This page gives an overview of how to use the Profiling API.
 
 ## Creating timer
 
@@ -61,7 +58,7 @@ for (xpu::kernel_timings &kt : kernel_times)
   cout << "Kernel " << kt.name() << " took " << kt.total() << " ms." << endl
 ```
 
-_Note_: In some situations using the RAII-based `scoped_timers` might be inconvenient. In that case use `xpu::push_timer("Name")` and `xpu::pop_timer()` instead to push a new timer on the stack and destroy it again. `pop_timer` will return the collected `xpu::timings` in that case.
+_Note_: In some situations using the RAII-based [`scoped_timers`](https://fweig.github.io/xpu/classxpu_1_1scoped__timer.html) might be inconvenient. In that case use `xpu::push_timer("Name")` and `xpu::pop_timer()` instead to push a new timer on the stack and destroy it again. `pop_timer` will return the collected `xpu::timings` in that case.
 
 ## Nesting timers
 
