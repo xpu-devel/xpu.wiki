@@ -1,16 +1,19 @@
 This page gives an overview of how to use the Profiling API.
 
-## Creating timer
+## Creating timers
 
+To measure kernel times, profiling has to enabled during the initial `xpu::initialize` call:
 ```c++
 #include <xpu/host.h>
 
 xpu::settings settings;
 settings.profile = true;
 xpu::initialize(settings);
+```
 
+Then create `xpu::scoped_timer` in your code to collect timings:
+```c++
 xpu::buffer<float> buf_a, buf_b, buf_c;
-
 // ...
 
 xpu::timings timings;
@@ -59,6 +62,8 @@ for (xpu::kernel_timings &kt : kernel_times)
 ```
 
 _Note_: In some situations using the RAII-based [`scoped_timers`](https://fweig.github.io/xpu/classxpu_1_1scoped__timer.html) might be inconvenient. In that case use `xpu::push_timer("Name")` and `xpu::pop_timer()` instead to push a new timer on the stack and destroy it again. `pop_timer` will return the collected `xpu::timings` in that case.
+
+_Note_: If `settings.profile` isn't set to true, then timers in will only collect the elapsed wall time. Other calls will just return zero.
 
 ## Nesting timers
 
