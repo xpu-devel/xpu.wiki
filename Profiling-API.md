@@ -67,7 +67,34 @@ _Note_: If `settings.profile` isn't set to true, then timers in will only collec
 
 ## Nesting timers
 
-**TODO**
+In some cases it can be useful to break down the processing times by substeps. This is possible by nesting timers. As internally `xpu` keeps a stack of all active timers. E.g.:
+```c++
+xpu::timings timings;
+{
+  xpu::scoped_timer t_{"Parent", &timings};
+  // ...
+  {
+    xpu::scoped_timer t_{"SubTimer1"};
+    {
+      xpu::scoped_timer t_{"SubSubTimer1"};
+    }
+  }
+  {
+    xpu::scoped_timer t_{"SubTimer2"};
+  }
+}
+```
+All timings collected by the subtimers are also collected by the parent timers. So in this example `SubTimer1`, `SubTimer2` and `SubSubTimer1` all also count towards `Parent` (and of course `SubSubTimer1` counts towards `SubTimer1`).
+
+Notice that only timings of the `Parent` timer are explicitly returned. However, the sub-timings are also available in `timings` by calling 
+`timings.children()`. This returns a vector of all created sub timings. E.g. to print the wall time of sub timers:
+```c++
+cout << "Elapsed time of substeps of " << timings.name() << endl;
+for (xpu::timings child : timings.children()) {
+  cout << "  " << child.name() << ": " << child.wall() << " ms" << endl;
+}
+```
+In this case this would print the elapsed times of `SubTimer1`, `SubTimer2`. (But not `SubSubTimer1`!)
 
 ## Measuring throughput
 
