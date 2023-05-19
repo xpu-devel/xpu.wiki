@@ -120,3 +120,4 @@ xpu::kernel_timings kernel_a_t = timings.kernel<KernelA>();
 cout << " throughput Kernel " << kernel_a_t.name() << ": " << kernel_a_t.throughput() << " GB/s" << endl;
 
 ```
+_Note_: Throughput may return zero, if no timings were collected for the corresponding action. E.g. because `settings.profile` wasn't enabled.
